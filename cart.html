@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    main{
+        display:flex;
+        flex-direction:row;
+    }
+    .bag{
+        flex:1;
+        padding:20px;
+    }
+    #cart-item{
+        display:flex;
+    }
+    /* =====================================================
+   DARK-THEME MAKE-OVER  (paste at bottom of style.css)
+====================================================== */
+
+/* 1.  page background & typography */
+body{
+    background:#121212;
+    color:#e0e0e0;
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    padding:0;
+}
+
+/* 2.  header - sticky, glass, no-wrap */
+header {
+    position:sticky;
+    top:0;
+    z-index:120;
+    background:rgba(18,18,18,.85);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    border-bottom:1px solid #333;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 24px;
+    gap:12px;
+    flex-wrap:nowrap;
+}
+.logo img{height:52px;width:auto;}
+
+/* 3.  search bar - minimal underline */
+.search_bar{
+    flex:1 1 420px;
+    max-width:600px;
+    height:44px;
+    background:transparent;
+    border-radius:0;
+    border-bottom:2px solid #444;
+    display:flex;
+    align-items:center;
+    padding:0 8px;
+    transition:border-color .25s;
+}
+.search_bar:focus-within{border-color:#00ff7f;}
+.search_input{
+    background:transparent;
+    border:none;
+    color:#fff;
+    width:100%;
+    outline:none;
+    font-size:15px;
+}
+.categories select{
+    background:#1f1f1f;
+    color:#fff;
+    border:none;
+    outline:none;
+    padding:6px 10px;
+    border-radius:4px;
+    margin-right:8px;
+}
+.search{color:#888;font-size:18px;cursor:pointer;}
+
+/* 4.  right cluster - icon + button */
+.header-right{display:flex;align-items:center;gap:16px;}
+.cart{font-size:28px;color:#e0e0e0;position:relative;}
+.cart-count{
+    position:absolute;
+    top:-6px;right:-8px;
+    background:#00ff7f;color:#000;
+    border-radius:50%;
+    padding:2px 6px;font-size:11px;font-weight:700;
+}
+.open-btn{
+    background:#00ff7f;
+    color:#000;
+    border:none;
+    padding:8px 16px;
+    border-radius:4px;
+    font-weight:600;
+    cursor:pointer;
+    transition:opacity .2s;
+}
+.open-btn:hover{opacity:.85;}
+
+/* 5.  product grid - tight, dark cards */
+.product-grid{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:20px;
+    padding:24px;
+}
+.product{
+    background:#1e1e1e;
+    border-radius:12px;
+    overflow:hidden;
+    width:200px; /* tighter */
+    box-shadow:0 4px 12px rgba(0,0,0,.45);
+    transition:transform .25s,box-shadow .25s;
+}
+.product:hover{
+    transform:translateY(-4px);
+    box-shadow:0 8px 20px rgba(0,255,127,.18);
+    border:1px solid #00ff7f;
+}
+.product img{
+    width:100%;
+    height:180px;
+    object-fit:cover;
+    display:block;
+}
+.product h3{
+    margin:12px 12px 4px;
+    font-size:16px;
+    font-weight:600;
+}
+.product p{
+    margin:0 12px 12px;
+    color:#aaa;
+    font-size:14px;
+}
+.product button{
+    width:calc(100% - 24px);
+    margin:0 12px 12px;
+    background:#00ff7f;
+    color:#000;
+    border:none;
+    padding:10px;
+    border-radius:6px;
+    font-weight:600;
+    cursor:pointer;
+    transition:opacity .2s;
+}
+.product button:hover{opacity:.85;}
+
+/* 6.  tiny mobile tweaks */
+@media(max-width:600px){
+    header{flex-wrap:wrap;padding:10px 16px;}
+    .search_bar{max-width:100%;order:2;margin-top:8px;}
+    .logo,.header-right{order:1;}
+}
+/* ----------  ANIMATED TOGGLE  ---------- */
+.theme-switch{
+  position:relative;
+  display:inline-block;
+  width:52px;
+  height:26px;
+  margin-left:auto;
+  cursor:pointer;
+}
+.theme-switch input{opacity:0;width:0;height:0;}
+
+.slider{
+  position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  background:#b3c0d4;          /* light sky */
+  border-radius:34px;
+  transition:background .35s ease;
+  overflow:hidden;
+}
+.slider::before{
+  position:absolute;
+  content:'';
+  height:20px;width:20px;
+  left:3px;bottom:3px;
+  background:#fff;
+  border-radius:50%;
+  box-shadow:0 2px 4px rgba(0,0,0,.2);
+  transform:translateX(0) rotate(0);
+  transition:transform .35s cubic-bezier(.68,-.55,.27,1.55), background .35s ease;
+}
+
+/* ---- dark state ---- */
+input:checked + .slider{background:#1f1f1f;}               /* night sky */
+input:checked + .slider::before{
+  transform:translateX(26px) rotate(360deg);
+  background:#fcd000;                                     /* moon colour */
+}
+
+/* ---- optional icon inside knob ---- */
+.slider::after{
+  content:'☀️';
+  position:absolute;
+  right:6px;top:4px;
+  font-size:14px;
+  opacity:1;
+  transform:scale(1);
+  transition:opacity .25s, transform .25s;
+}
+input:checked + .slider::after{
+  content:'🌙';
+  right:auto;left:7px;
+  opacity:1;
+  transform:scale(1);
+}/* ======  THEME SWITCH  ====== */
+:root{
+  --bg:#ffffff;
+  --fg:#121212;
+  --card:#ffffff;
+  --accent:#007bff;        /* blue for light */
+  --shadow:rgba(0,0,0,.12);
+  --border:#e5e5e5;
+}
+[data-theme="dark"]{
+  --bg:#121212;
+  --fg:#e0e0e0;
+  --card:#1e1e1e;
+  --accent:#00ff7f;        /* green for dark */
+  --shadow:rgba(0,0,0,.45);
+  --border:#333;
+}
+body{background:var(--bg);color:var(--fg);}
+.product{background:var(--card);box-shadow:0 4px 12px var(--shadow);}
+.product:hover{border:1px solid var(--accent);}
+.product button{background:var(--accent);color:#000;}
+.open-btn{background:var(--accent);color:#000;}
+.cart-count{background:var(--accent);color:#000;}
+.search_bar{border-bottom:2px solid var(--border);}
+.search_bar:focus-within{border-color:var(--accent);}
+
+/* ---- toggle button ---- */
+.theme-switch{position:relative;display:inline-block;width:48px;height:24px;margin-left:auto;}
+.theme-switch input{opacity:0;width:0;height:0;}
+.slider{
+  position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;
+  background:#ccc;transition:.4s;border-radius:24px;
+}
+.slider:before{
+  position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;
+  background:#fff;transition:.4s;border-radius:50%;
+}
+input:checked + slider{background:var(--accent);}
+input:checked + slider:before{transform:translateX(24px);}
+  </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <a href="index.html"><img src="LS20251011184749.png" alt="NAYAMAN" height="70px" width="150px"></a>
+        </div>
+        <div class="search_bar">
+            <input type="text" id="searchInput" class="search_input" placeholder="Search for products...">
+            <span class="search"><i class="fa-solid fa-magnifying-glass"></i></span>
+        </div>
+        <div class="cart">
+            <button id="view-cart" class="view_cart" style="background-color:transparent; color:black; margin-top:0px;" ><span class="cart"><i class="fa-solid fa-bag-shopping"></i></span></button>
+            <span class="cart-count" id="cart-count">0</span>
+        </div>
+        <div class="theme">
+          <label class="theme-switch">
+  <input type="checkbox" id="themeToggle">
+  <span class="slider"></span>
+</label>
+        </div>
+        
+    </header>
+    <main>
+    <div class="bag">
+  <h1>Bag</h1>
+  <div id="cart-items"></div>
+  </div>
+  <div class="summary">
+    <h1>Summary</h1>
+  <p id="total"></p>
+  <button onclick="checkout()" style="background-color:black; height:40px; border-radius:15px;">Proceed to Checkout</button>
+  </div>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCxcqFGNvrx5Fk-KZG5bZUzKbh1-j2a9eI",
+    authDomain: "shopping-web-98a1c.firebaseapp.com",
+    projectId: "shopping-web-98a1c",
+    storageBucket: "shopping-web-98a1c.firebasestorage.app",
+    messagingSenderId: "424953674239",
+    appId: "1:424953674239:web:8e8a2bd0c60a06e79b8fca",
+    measurementId: "G-70YFHWZXR8"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  onAuthStateChanged(auth, user => {
+    if (!user) {
+      alert("⚠️ Please log in first to view your cart.");
+      window.location.href = "index.html"; // Redirect to login page
+    } else {
+      console.log("User is logged in:", user.email);
+      // You can now safely show cart contents here
+    }
+  });
+</script>
+  <script src="cart.js"></script>
+  </main>
+</body>
+</html>

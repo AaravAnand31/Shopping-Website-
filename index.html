@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAYAMAN</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<style>
+  .filters {
+    width: 150px;
+}
+</style>
+<body>
+    <header>
+        <div class="logo">
+            <a href="index.html"><img src="LS20251011184749.png" alt="NAYAMAN" height="70px" width="150px"></a>
+        </div>
+        <div class="search_bar">
+            <input type="text" id="searchInput" class="search_input" placeholder="Search for products...">
+            <span class="search"><i class="fa-solid fa-magnifying-glass"></i></span>
+        </div>
+        <div class="cart">
+            <button id="view-cart" class="view_cart" style="background-color:transparent; color:black; margin-top:0px;" ><span class="cart"><i class="fa-solid fa-bag-shopping"></i></span></button>
+            <span class="cart-count" id="cart-count">0</span>
+        </div>
+        <div class="wishlist">
+            <a href="wishlist.html" style="color: inherit;"><i class="fa-solid fa-heart"></i></a>
+        </div>
+        <div class="theme">
+            <label class="theme-switch">
+                <input type="checkbox" id="themeToggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="lgn/rgs">
+            <button class="open-btn" onclick="openPopup()">Login / Register</button>
+            <div class="popup-container" id="popup">
+                <div class="popup-box">
+                    <button class="close-btn" onclick="closePopup()">&times;</button>
+                    <div class="tab-buttons">
+                        <button id="loginTab" class="active" onclick="showForm('login')">Login</button>
+                        <button id="registerTab" onclick="showForm('register')">Register</button>
+                    </div>
+                    <div id="loginForm" class="form active">
+                        <form>
+                            <input type="email" placeholder="Enter Email" required>
+                            <input type="password" placeholder="Enter Password" required>
+                            <button type="submit">Login</button>
+                        </form>
+                        <div class="extra-text">
+                            Don’t have an account? <a href="#" onclick="showForm('register')">Register</a>
+                        </div>
+                    </div>
+                    <div id="registerForm" class="form">
+                        <form>
+                            <input type="text" placeholder="Enter Name" required>
+                            <input type="email" placeholder="Enter Email" required>
+                            <input type="password" placeholder="Create Password" required>
+                            <input type="password" placeholder="Confirm Password" required>
+                            <button type="submit">Register</button>
+                        </form>
+                        <div class="extra-text">
+                            Already have an account? <a href="#" onclick="showForm('login')">Login</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+        <!-- MULTI-SELECT FILTER BAR -->
+        <div class="filters">
+            <!-- categories as check-boxes -->
+            <div class="filter-group">
+                <button class="toggle-btn">
+                    <span>Category</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="filter-content">
+                    <label><input type="checkbox" name="category" value="all" checked> All</label><br>
+                    <label><input type="checkbox" name="category" value="Sneakers"> Sneakers</label><br>
+                    <label><input type="checkbox" name="category" value="Loafers"> Loafers</label><br>
+                    <label><input type="checkbox" name="category" value="Boots"> Boots</label><br>
+                </div>
+            </div>
+
+            <!-- gender check-boxes -->
+            <div class="filter-group">
+                <button class="toggle-btn">
+                    <span>Gender</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="filter-content">
+                    <label><input type="checkbox" name="gender" value="Male"> Male</label> |
+                    <label><input type="checkbox" name="gender" value="Female"> Female</label><br>
+                </div>
+            </div>
+
+            <!-- two-thumb price-slider -->
+            <div class="filter-group">
+                <button class="toggle-btn">
+                    <span>Price</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="filter-content">
+                    <div class="range-wrap">
+                        <input type="range" id="priceRange" min="0" max="20000" step="500" value="0">
+                        <div class="range-track"></div>
+                        <div class="range-thumb min" id="minThumb"></div>
+                        <div class="range-thumb max" id="maxThumb"></div>
+                    </div>
+                    <div class="price-labels">
+                        <span id="priceMinLbl">₹0</span>
+                        <span id="priceMaxLbl">₹20000</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- rating check-boxes -->
+            <div class="filter-group">
+                <button class="toggle-btn">
+                    <span>Rating</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="filter-content">
+                    <label><input type="checkbox" name="rating" value="4-5"> 4★ & above</label><br>
+                    <label><input type="checkbox" name="rating" value="3-4"> 3★-4★</label><br>
+                    <label><input type="checkbox" name="rating" value="0-3"> Below 3★</label><br>
+                </div>
+            </div>
+        </div>
+        <div class="product_cont">
+            <div id="products" class="product-grid"></div>
+        </div>
+        <script type="module">
+            import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+            import { 
+                getAuth, 
+                createUserWithEmailAndPassword, 
+                signInWithEmailAndPassword, 
+                onAuthStateChanged,
+                signOut
+            } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+            // ✅ Firebase Config
+            const firebaseConfig = {
+                apiKey: "AIzaSyCxcqFGNvrx5Fk-KZG5bZUzKbh1-j2a9eI",
+                authDomain: "shopping-web-98a1c.firebaseapp.com",
+                projectId: "shopping-web-98a1c",
+                storageBucket: "shopping-web-98a1c.firebasestorage.app",
+                messagingSenderId: "424953674239",
+                appId: "1:424953674239:web:8e8a2bd0c60a06e79b8fca",
+                measurementId: "G-70YFHWZXR8"
+            };
+
+            // ✅ Initialize Firebase
+            const app = initializeApp(firebaseConfig);
+            const auth = getAuth(app);
+
+            // Wait for DOM to load
+            window.addEventListener("DOMContentLoaded", () => {
+                const loginForm = document.querySelector("#loginForm form");
+                const registerForm = document.querySelector("#registerForm form");
+
+                // 🔹 REGISTER
+                registerForm.addEventListener("submit", (e) => {
+                    e.preventDefault();
+                    const email = registerForm.querySelector("input[type='email']").value;
+                    const password = registerForm.querySelectorAll("input[type='password']")[0].value;
+                    const confirmPassword = registerForm.querySelectorAll("input[type='password']")[1].value;
+
+                    if (password !== confirmPassword) {
+                        alert("❌ Passwords do not match!");
+                        return;
+                    }
+
+                    createUserWithEmailAndPassword(auth, email, password)
+                        .then(() => {
+                            alert("✅ Account created successfully!");
+                            showForm('login');
+                        })
+                        .catch((err) => alert("❌ " + err.message));
+                });
+
+                // 🔹 LOGIN
+                loginForm.addEventListener("submit", (e) => {
+                    e.preventDefault();
+                    const email = loginForm.querySelector("input[type='email']").value;
+                    const password = loginForm.querySelector("input[type='password']").value;
+
+                    signInWithEmailAndPassword(auth, email, password)
+                        .then(() => {
+                            alert("✅ Logged in successfully!");
+                            closePopup();
+                        })
+                        .catch((err) => alert("❌ " + err.message));
+                });
+
+                // 🔹 Check if user is logged in
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        console.log("User logged in:", user.email);
+                        document.querySelector(".open-btn").innerText = "Logout";
+                        document.querySelector(".open-btn").onclick = () => {
+                            signOut(auth).then(() => {
+                                alert("👋 Logged out!");
+                                document.querySelector(".open-btn").innerText = "Login / Register";
+                                document.querySelector(".open-btn").onclick = openPopup;
+                            });
+                        };
+                    } else {
+                        console.log("No user logged in");
+                    }
+                });
+            });
+        </script>
+        <script src="script.js"></script>
+    </main>
+</body>
+</html>

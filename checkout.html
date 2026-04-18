@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | NAYAMAN</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    :root {
+      --bg: #fff;
+      --text: #000;
+      --accent: #00ff66;
+    }
+    [data-theme="dark"] {
+      --bg: #111;
+      --text: #fff;
+      --accent: #00ff99;
+    }
+    body {
+      font-family: "Poppins", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+    header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 30px;
+      background: var(--bg);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .checkout-container {
+      display: flex;
+      gap: 50px;
+      width: 90%;
+      max-width: 1000px;
+      margin-top: 40px;
+    }
+    .cart {
+      font-size: 28px;
+      color: var(--fg);
+      position: relative;
+    }
+    .form-section, .summary-section {
+      flex: 1;
+      background: rgba(255,255,255,0.08);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .form-section h2, .summary-section h2 {
+      margin-bottom: 20px;
+      color: var(--accent);
+    }
+    label { display: block; margin-top: 15px; font-weight: 600; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      margin-top: 25px;
+      width: 100%;
+      padding: 15px;
+      background: var(--accent);
+      border: none;
+      border-radius: 25px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover { opacity: 0.85; }
+    .summary-item { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+    .summary-item img { width: 70px; border-radius: 10px; }
+    .summary-item div { flex: 1; }
+    .total { font-size: 18px; font-weight: bold; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <a href="index.html"><img src="LS20251011184749.png" alt="NAYAMAN" height="70" width="150"></a>
+    </div>
+    <div class="search_bar">
+      <input type="text" id="searchInput" class="search_input" placeholder="Search for products...">
+      <span class="search"><i class="fa-solid fa-magnifying-glass"></i></span>
+    </div>
+    <div class="cart">
+      <button id="view-cart" class="view_cart" style="background:transparent; border:none; cursor:pointer;">
+        <i class="fa-solid fa-bag-shopping"></i>
+      </button>
+      <span class="cart-count" id="cart-count">0</span>
+    </div>
+    <div class="wishlist">
+      <a href="wishlist.html" style="color: inherit;"><i class="fa-solid fa-heart"></i></a>
+    </div>
+    <div class="theme">
+      <label class="theme-switch">
+        <input type="checkbox" id="themeToggle">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </header>
+
+  <!-- MAIN CHECKOUT -->
+  <div class="checkout-container">
+    <!-- LEFT: FORM -->
+    <div class="form-section">
+      <h2>Shipping Details</h2>
+      <form id="checkoutForm">
+        <label>Email</label>
+        <input type="email" id="email" required>
+        <label>Phone Number</label>
+        <input type="tel" id="phone" required>
+        <label>Address</label>
+        <textarea id="address" rows="3" required></textarea>
+        <label>Payment Mode</label>
+        <select id="payment" required>
+          <option value="">Select Payment Method</option>
+          <option value="COD">Cash on Delivery</option>
+          <option value="UPI">UPI / Netbanking</option>
+          <option value="Card">Credit/Debit Card</option>
+        </select>
+        <button type="submit">Confirm Order</button>
+      </form>
+    </div>
+
+    <!-- RIGHT: SUMMARY + REVIEW -->
+    <div class="summary-section">
+      <h2>Order Summary</h2>
+      <div id="orderSummary"></div>
+      <p class="total" id="orderTotal"></p>
+
+      <h2>Leave a Review</h2>
+      <form id="reviewForm" method="POST" action="submit_review.php">
+        <input type="hidden" id="productId" name="product_id" value="<?php echo $_GET['id']; ?>">
+        <label>Name:</label>
+        <input type="text" id="name" name="name" required>
+        <label>Rating:</label>
+        <select id="rating" name="rating" required>
+          <option value="">Select</option>
+          <option value="5">⭐⭐⭐⭐⭐</option>
+          <option value="4">⭐⭐⭐⭐</option>
+          <option value="3">⭐⭐⭐</option>
+          <option value="2">⭐⭐</option>
+          <option value="1">⭐</option>
+        </select>
+        <label>Comment:</label>
+        <textarea id="comment" name="comment" required></textarea>
+        <label>Email (optional):</label>
+        <input type="email" id="email_review" name="email">
+        <button type="submit">Submit Review</button>
+      </form>
+      <div id="reviewMessage"></div>
+    </div>
+  </div>
+
+  <!-- SCRIPT -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const mode = params.get('mode'); // either "buynow" or null
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    let items = [];
+
+    if (mode === 'buynow') {
+      const singleItem = JSON.parse(localStorage.getItem('buyNowItem'));
+      if (singleItem) items = [singleItem];
+    } else {
+      items = cart;
+    }
+
+    const summaryDiv = document.getElementById('orderSummary');
+    let total = 0;
+    if (!items.length) {
+      summaryDiv.innerHTML = "<p>No items found.</p>";
+    } else {
+      summaryDiv.innerHTML = items.map(p => {
+        total += p.price * (p.quantity || 1);
+        return `<div class="summary-item">
+                  <img src="${p.image}" alt="${p.name}">
+                  <div>
+                    <strong>${p.name}</strong><br>
+                    Size: ${p.size || '-'} UK<br>
+                    Qty: ${p.quantity || 1}<br>
+                    ₹${p.price}
+                  </div>
+                </div>`;
+      }).join('');
+      document.getElementById('orderTotal').textContent = "Total: ₹" + total;
+    }
+
+    // ORDER CONFIRMATION
+    document.getElementById('checkoutForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const phone = document.getElementById('phone').value;
+      const address = document.getElementById('address').value;
+      const payment = document.getElementById('payment').value;
+
+      // Phone Validation (Must be exactly 10 digits)
+if (!/^\d{10}$/.test(phone)) {
+  alert("❌ Please enter a valid 10-digit phone number.");
+  return;
+}
+
+      if (!items.length) return alert("No items to checkout!");
+
+      // Generate PDF receipt
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.text("🧾 NAYAMAN ORDER RECEIPT", 20, 20);
+      doc.text(`Email: ${email}`, 20, 30);
+      doc.text(`Phone: ${phone}`, 20, 40);
+      doc.text(`Address: ${address}`, 20, 50);
+      doc.text(`Payment: ${payment}`, 20, 60);
+      doc.text("Items:", 20, 75);
+      let y = 85;
+      items.forEach(p => {
+        doc.text(`• ${p.name} (${p.size || '-'} UK) x${p.quantity || 1} - ₹${p.price}`, 25, y);
+        y += 10;
+      });
+      doc.text(`TOTAL: ₹${total}`, 20, y + 10);
+      doc.save("NAYAMAN_Receipt.pdf");
+
+      alert("✅ Order confirmed!\nA confirmation email will be sent to: " + email);
+      localStorage.removeItem(mode === 'buynow' ? 'buyNowItem' : 'cart');
+      setTimeout(() => window.location.href = "index.html", 1000);
+    });
+
+    // REVIEW FORM PHP SUBMIT
+    document.getElementById('reviewForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      fetch('http://localhost/api/submit_review.php', { method: 'POST', body: formData })
+        .then(res => res.text())
+        .then(data => {
+          if (data.trim() === 'success') {
+            document.getElementById('reviewMessage').innerHTML = "✅ Review submitted successfully!";
+            document.getElementById('reviewForm').reset();
+          } else {
+            document.getElementById('reviewMessage').innerHTML = "❌ Error: " + data;
+          }
+        });
+    });
+
+    // DARK MODE TOGGLE
+    const toggle = document.getElementById('themeToggle');
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+    toggle.checked = saved === 'dark';
+    toggle.addEventListener('change', () => {
+      const theme = toggle.checked ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+    });
+  </script>
+</body>
+</html>

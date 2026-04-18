@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>NAYAMAN - Product</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<style>
+  img{
+    margin-top:10px;
+    width:600px;
+    height:auto;
+    margin-left:80px;
+    height:700px;
+    border-radius:10px;
+    margin-right:100px;
+  }
+  .detail-card{
+    display:flex;
+    flex-direction:row;
+  }
+  .button{
+    background:#0015ff;
+    color:#000;
+    border:none;
+    padding:8px 16px;
+    border-radius:4px;
+    font-weight:600;
+    cursor:pointer;
+    transition:opacity .2s;
+  }
+
+</style>
+<body>
+<header>
+        <div class="logo">
+            <a href="index.html"><img src="LS20251011184749.png" alt="NAYAMAN" height="70px" width="150px" style="margin-left:0%"></a>
+        </div>
+        <div class="search_bar">
+            <input type="text" id="searchInput" class="search_input" placeholder="Search for products...">
+            <span class="search"><i class="fa-solid fa-magnifying-glass"></i></span>
+        </div>
+        <div class="cart">
+            <button id="view-cart" class="view_cart" style="background-color:transparent; color:black; margin-top:0px;" ><span class="cart"><i class="fa-solid fa-bag-shopping"></i></span></button>
+            <span class="cart-count" id="cart-count">0</span>
+        </div>
+        <div class="theme">
+          <label class="theme-switch">
+  <input type="checkbox" id="themeToggle">
+  <span class="slider"></span>
+</label>
+        </div>
+        
+        <div class="lgn/rgs">
+            <button class="open-btn" onclick="openPopup()">Login / Register</button>
+
+  <div class="popup-container" id="popup">
+    <div class="popup-box">
+      <button class="close-btn" onclick="closePopup()">&times;</button>
+
+      <div class="tab-buttons">
+        <button id="loginTab" class="active" onclick="showForm('login')">Login</button>
+        <button id="registerTab" onclick="showForm('register')">Register</button>
+      </div>
+
+      <div id="loginForm" class="form active">
+        <form>
+          <input type="email" placeholder="Enter Email" required>
+          <input type="password" placeholder="Enter Password" required>
+          <button type="submit">Login</button>
+        </form>
+        <div class="extra-text">
+          Don’t have an account? <a href="#" onclick="showForm('register')">Register</a>
+        </div>
+      </div>
+
+      <div id="registerForm" class="form">
+        <form>
+          <input type="text" placeholder="Enter Name" required>
+          <input type="email" placeholder="Enter Email" required>
+          <input type="password" placeholder="Create Password" required>
+          <input type="password" placeholder="Confirm Password" required>
+          <button type="submit">Register</button>
+        </form>
+        <div class="extra-text">
+          Already have an account? <a href="#" onclick="showForm('login')">Login</a>
+        </div>
+      </div>
+    </div>
+  </div>
+        </div>
+    </header>
+<main id="product-detail"></main>
+<script src="product.js"></script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+  import { 
+    getAuth, 
+    createUserWithEmailAndPassword, 
+    signInWithEmailAndPassword, 
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+  // ✅ Firebase Config
+  const firebaseConfig = {
+    apiKey: "AIzaSyCxcqFGNvrx5Fk-KZG5bZUzKbh1-j2a9eI",
+    authDomain: "shopping-web-98a1c.firebaseapp.com",
+    projectId: "shopping-web-98a1c",
+    storageBucket: "shopping-web-98a1c.firebasestorage.app",
+    messagingSenderId: "424953674239",
+    appId: "1:424953674239:web:8e8a2bd0c60a06e79b8fca",
+    measurementId: "G-70YFHWZXR8"
+  };
+
+  // ✅ Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // Wait for DOM to load
+  window.addEventListener("DOMContentLoaded", () => {
+    const loginForm = document.querySelector("#loginForm form");
+    const registerForm = document.querySelector("#registerForm form");
+
+    // 🔹 REGISTER
+    registerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = registerForm.querySelector("input[type='email']").value;
+      const password = registerForm.querySelectorAll("input[type='password']")[0].value;
+      const confirmPassword = registerForm.querySelectorAll("input[type='password']")[1].value;
+
+      if (password !== confirmPassword) {
+        alert("❌ Passwords do not match!");
+        return;
+      }
+
+      createUserWithEmailAndPassword(auth, email, password)
+        .then(() => {
+          alert("✅ Account created successfully!");
+          showForm('login');
+        })
+        .catch((err) => alert("❌ " + err.message));
+    });
+
+    // 🔹 LOGIN
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = loginForm.querySelector("input[type='email']").value;
+      const password = loginForm.querySelector("input[type='password']").value;
+
+      signInWithEmailAndPassword(auth, email, password)
+        .then(() => {
+          alert("✅ Logged in successfully!");
+          closePopup();
+        })
+        .catch((err) => alert("❌ " + err.message));
+    });
+
+    // 🔹 Check if user is logged in
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        console.log("User logged in:", user.email);
+        document.querySelector(".open-btn").innerText = "Logout";
+        document.querySelector(".open-btn").onclick = () => {
+          signOut(auth).then(() => {
+            alert("👋 Logged out!");
+            document.querySelector(".open-btn").innerText = "Login / Register";
+            document.querySelector(".open-btn").onclick = openPopup;
+          });
+        };
+      } else {
+        console.log("No user logged in");
+      }
+    });
+  });
+</script>
+    <script src="script.js"></script>
+    <h3>Customer Reviews</h3>
+<div id="reviewsContainer">Loading reviews...</div>
+
+<script>
+function loadReviews() {
+  const productId = new URLSearchParams(window.location.search).get('id');
+
+  fetch('get_reviews.php?product_id=' + productId)
+    .then(res => res.json())
+    .then(reviews => {
+      const container = document.getElementById('reviewsContainer');
+      if (reviews.length === 0) {
+        container.innerHTML = "<p>No reviews yet.</p>";
+        return;
+      }
+
+      let total = 0;
+      reviews.forEach(r => total += Number(r.rating));
+      const avg = (total / reviews.length).toFixed(1);
+
+      container.innerHTML = `<p><strong>⭐ Average Rating: ${avg}/5</strong></p>` +
+        reviews.map(r => `
+          <div class="review-card">
+            <strong>${r.name}</strong> — ⭐${r.rating}<br>
+            <em>${r.comment}</em><br>
+            <small>${r.created_at}</small>
+          </div>
+        `).join('');
+    });
+}
+
+loadReviews();
+</script>
+
+</body>
+</html>

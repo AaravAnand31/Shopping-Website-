@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wishlist - NAYAMAN</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <a href="index.html"><img src="LS20251011184749.png" alt="NAYAMAN" height="70px" width="150px"></a>
+        </div>
+        <div class="search_bar">
+            <input type="text" id="searchInput" class="search_input" placeholder="Search wishlist...">
+            <span class="search"><i class="fa-solid fa-magnifying-glass"></i></span>
+        </div>
+        <div class="cart">
+            <button id="view-cart" class="view_cart" style="background-color:transparent; color:black; margin-top:0px;" ><span class="cart"><i class="fa-solid fa-bag-shopping"></i></span></button>
+            <span class="cart-count" id="cart-count">0</span>
+        </div>
+        <div class="wishlist">
+            <a href="wishlist.html" style="color: inherit;"><i class="fa-solid fa-heart"></i></a>
+        </div>
+        <div class="theme">
+            <label class="theme-switch">
+                <input type="checkbox" id="themeToggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="lgn/rgs">
+            <button class="open-btn" onclick="openPopup()">Login / Register</button>
+            <div class="popup-container" id="popup">
+                <div class="popup-box">
+                    <button class="close-btn" onclick="closePopup()">&times;</button>
+                    <div class="tab-buttons">
+                        <button id="loginTab" class="active" onclick="showForm('login')">Login</button>
+                        <button id="registerTab" onclick="showForm('register')">Register</button>
+                    </div>
+                    <div id="loginForm" class="form active">
+                        <form>
+                            <input type="email" placeholder="Enter Email" required>
+                            <input type="password" placeholder="Enter Password" required>
+                            <button type="submit">Login</button>
+                        </form>
+                        <div class="extra-text">
+                            Don’t have an account? <a href="#" onclick="showForm('register')">Register</a>
+                        </div>
+                    </div>
+                    <div id="registerForm" class="form">
+                        <form>
+                            <input type="text" placeholder="Enter Name" required>
+                            <input type="email" placeholder="Enter Email" required>
+                            <input type="password" placeholder="Create Password" required>
+                            <input type="password" placeholder="Confirm Password" required>
+                            <button type="submit">Register</button>
+                        </form>
+                        <div class="extra-text">
+                            Already have an account? <a href="#" onclick="showForm('login')">Login</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+        <div class="product_cont">
+            <h1 style="text-align: center; margin: 20px 0;">Your Wishlist</h1>
+            <div id="wishlist" class="product-grid"></div>
+            <div id="empty-wishlist" style="text-align: center; display: none;">
+                <p>Your wishlist is empty. <a href="index.html">Start shopping!</a></p>
+            </div>
+        </div>
+        
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword, 
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+        // Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyCxcqFGNvrx5Fk-KZG5bZUzKbh1-j2a9eI",
+            authDomain: "shopping-web-98a1c.firebaseapp.com",
+            projectId: "shopping-web-98a1c",
+            storageBucket: "shopping-web-98a1c.firebasestorage.app",
+            messagingSenderId: "424953674239",
+            appId: "1:424953674239:web:8e8a2bd0c60a06e79b8fca",
+            measurementId: "G-70YFHWZXR8"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        window.addEventListener("DOMContentLoaded", () => {
+            const loginForm = document.querySelector("#loginForm form");
+            const registerForm = document.querySelector("#registerForm form");
+
+            registerForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const email = registerForm.querySelector("input[type='email']").value;
+                const password = registerForm.querySelectorAll("input[type='password']")[0].value;
+                const confirmPassword = registerForm.querySelectorAll("input[type='password']")[1].value;
+
+                if (password !== confirmPassword) {
+                    alert("❌ Passwords do not match!");
+                    return;
+                }
+
+                createUserWithEmailAndPassword(auth, email, password)
+                    .then(() => {
+                        alert("✅ Account created successfully!");
+                        showForm('login');
+                    })
+                    .catch((err) => alert("❌ " + err.message));
+            });
+
+            loginForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const email = loginForm.querySelector("input[type='email']").value;
+                const password = loginForm.querySelector("input[type='password']").value;
+
+                signInWithEmailAndPassword(auth, email, password)
+                    .then(() => {
+                        alert("✅ Logged in successfully!");
+                        closePopup();
+                    })
+                    .catch((err) => alert("❌ " + err.message));
+            });
+
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    document.querySelector(".open-btn").innerText = "Logout";
+                    document.querySelector(".open-btn").onclick = () => {
+                        signOut(auth).then(() => {
+                            alert("👋 Logged out!");
+                            document.querySelector(".open-btn").innerText = "Login / Register";
+                            document.querySelector(".open-btn").onclick = openPopup;
+                        });
+                    };
+                }
+            });
+
+            // Load and display wishlist
+            loadWishlist();
+        });
+
+        // Wishlist functions
+        let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+
+        function loadWishlist() {
+            const container = document.getElementById('wishlist');
+            const emptyMsg = document.getElementById('empty-wishlist');
+
+            if (wishlist.length === 0) {
+                container.innerHTML = '';
+                emptyMsg.style.display = 'block';
+                return;
+            }
+
+            emptyMsg.style.display = 'none';
+            container.innerHTML = wishlist.map((p, idx) => `
+                <div class="product">
+                    <img src="${p.image}" alt="${p.name}">
+                    ${p.discount > 0 ? '<span class="sale-badge">Sale!</span>' : ''}
+                    <h3>${p.name}</h3>
+                    <p><strong>₹${p.price}</strong> ${p.discount > 0 ? `<span class="discount">${p.discount}% off</span>` : ''}</p>
+                    <p>${p.gender || ''} | ⭐ ${p.rating || ''}</p>
+                    <button onclick='addToCart(${JSON.stringify(p)})'>Add to Cart</button>
+                    <button class="wishlist-btn active" onclick='removeFromWishlist("${p.name}")'>
+                        <i class="fa-solid fa-heart"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.removeFromWishlist = function (name) {
+            wishlist = wishlist.filter(p => p.name !== name);
+            localStorage.setItem('wishlist', JSON.stringify(wishlist));
+            loadWishlist();
+            alert(`${name} removed from wishlist!`);
+        };
+
+        // Cart functions (reused from main page)
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+        function updateCartCount() {
+            const count = cart.reduce((sum, p) => sum + p.quantity, 0);
+            const badge = document.getElementById('cart-count');
+            if (badge) badge.textContent = count;
+        }
+
+        window.addToCart = function (product) {
+            const existing = cart.find(p => p.name === product.name);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                product.quantity = 1;
+                cart.push(product);
+            }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            alert(`${product.name} added to cart!`);
+        };
+
+        updateCartCount();
+
+        // Search in wishlist
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.addEventListener('input', e => {
+                const term = e.target.value.toLowerCase();
+                document.querySelectorAll('#wishlist .product').forEach(card => {
+                    const name = card.querySelector('h3').textContent.toLowerCase();
+                    card.style.display = name.includes(term) ? 'block' : 'none';
+                });
+            });
+        }
+
+        // Popup functions
+        window.openPopup = () => document.getElementById('popup').style.display = 'flex';
+        window.closePopup = () => document.getElementById('popup').style.display = 'none';
+        window.showForm = type => {
+            const login = document.getElementById('loginForm');
+            const reg = document.getElementById('registerForm');
+            const loginT = document.getElementById('loginTab');
+            const regT = document.getElementById('registerTab');
+
+            if (type === 'login') {
+                login.classList.add('active'); reg.classList.remove('active');
+                loginT.classList.add('active'); regT.classList.remove('active');
+            } else {
+                reg.classList.add('active'); login.classList.remove('active');
+                regT.classList.add('active'); loginT.classList.remove('active');
+            }
+        };
+
+        // Cart button
+        const viewCartBtn = document.getElementById('view-cart');
+        if (viewCartBtn) viewCartBtn.onclick = () => window.location.href = 'cart.html';
+
+        // Close popup on outside click
+        window.onclick = e => {
+            if (e.target === document.getElementById('popup')) window.closePopup();
+        };
+    </script>
+
+    <script>
+        // Theme toggle
+        const toggle = document.getElementById('themeToggle');
+        const saved = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', saved);
+        toggle.checked = saved === 'dark';
+        toggle.addEventListener('change', () => {
+            const theme = toggle.checked ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        });
+    </script>
+</body>
+</html>
